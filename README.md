@@ -1,5 +1,5 @@
 # AgentForge — Custom AI Agents Builder
-### InFynd AIM 2026 - Hackathon "36hrs" 
+### InFynd AIM 2026 
 
 > Build a platform where anyone — with zero coding knowledge — can describe what they need and get a working AI agent built for them instantly.
 
