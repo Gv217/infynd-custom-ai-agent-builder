@@ -1,0 +1,107 @@
+<!-- ═══════════════════════════════════════════
+     PAGE: LOGIN
+     ═══════════════════════════════════════════ -->
+<div class="page active" id="page-login">
+
+  <!-- Fixed theme toggle for login (no topbar) -->
+  <button class="theme-fixed-btn" onclick="toggleTheme()">
+    <span class="theme-sun" style="display:none;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e8a020" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    </span>
+    <span class="theme-moon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7a8090" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </span>
+  </button>
+
+  <div class="login-page">
+
+    <!-- Logo -->
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
+          <rect x="4" y="4" width="8" height="8" rx="2.5" fill="#3a5fa0"/>
+          <rect x="16" y="4" width="8" height="8" rx="2.5" fill="#3ab87a"/>
+          <rect x="4" y="16" width="8" height="8" rx="2.5" fill="#e8a020"/>
+          <rect x="16" y="16" width="8" height="8" rx="2.5" fill="#1a1d23"/>
+        </svg>
+      </div>
+      <h1>Custom AI Agent Builder</h1>
+      <p>Build AI agents — no code needed</p>
+    </div>
+
+    <!-- Feature pills -->
+    <div class="feat-row">
+      <div class="feat-card"><span>Build in minutes</span></div>
+      <div class="feat-card"><span>Connect your tools</span></div>
+      <div class="feat-card"><span>No coding needed</span></div>
+    </div>
+
+    <!-- Auth card -->
+    <div class="login-card-wrap">
+
+      <!-- Sign in / Sign up tabs -->
+      <div class="tabs">
+        <button class="tab-btn auth-tab-btn active" onclick="switchAuthTab('signin', this)">Sign in</button>
+        <button class="tab-btn auth-tab-btn" onclick="switchAuthTab('signup', this)">Sign up</button>
+      </div>
+
+      <!-- Sign In form -->
+      <div class="form-sec active" id="signin">
+        <p class="section-title">Welcome back</p>
+        <p class="section-sub">Sign in to manage your agents and workflows.</p>
+        <button class="btn-google" onclick="goTo('page-builder')">
+          <svg width="16" height="16" viewBox="0 0 18 18">
+            <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+            <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/>
+            <path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
+            <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+          </svg>
+          Continue with Google
+        </button>
+        <div class="divider-row">
+          <div class="divider-line"></div>
+          <span class="divider-text">or</span>
+          <div class="divider-line"></div>
+        </div>
+        <input class="input" type="email" placeholder="Work email address"/>
+        <button class="btn-cta full" onclick="goTo('page-builder')">Continue with email →</button>
+      </div>
+
+      <!-- Sign Up form -->
+      <div class="form-sec" id="signup">
+        <p class="section-title">Create your account</p>
+        <p class="section-sub">Join thousands of teams automating their work.</p>
+        <button class="btn-google" onclick="goTo('page-builder')">
+          <svg width="16" height="16" viewBox="0 0 18 18">
+            <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+            <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/>
+            <path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
+            <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+          </svg>
+          Sign up with Google
+        </button>
+        <div class="divider-row">
+          <div class="divider-line"></div>
+          <span class="divider-text">or</span>
+          <div class="divider-line"></div>
+        </div>
+        <input class="input" type="email" placeholder="Work email address"/>
+        <input class="input" type="text" placeholder="Full name"/>
+        <button class="btn-cta full" onclick="goTo('page-builder')">Create account →</button>
+      </div>
+
+      <p class="terms">
+        By continuing, you agree to our
+        <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+      </p>
+    </div>
+  </div>
+</div>

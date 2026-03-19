@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Custom AI Agent Builder</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" style="position:relative;">
+    <p class="modal-title">Title</p>
+    <p class="modal-sub" style="margin-bottom:1rem;"></p>
+    <div id="modal-body"></div>
+    <div id="modal-footer" style="display:flex;gap:8px;margin-top:14px;"></div>
+  </div>
+</div>
+
+<!-- SHARED ICONS -->
+<svg style="display:none">
+  <symbol id="ic-logo" viewBox="0 0 28 28" fill="none"><rect x="4" y="4" width="8" height="8" rx="2.5" fill="#3a5fa0"/><rect x="16" y="4" width="8" height="8" rx="2.5" fill="#3ab87a"/><rect x="4" y="16" width="8" height="8" rx="2.5" fill="#e8a020"/><rect x="16" y="16" width="8" height="8" rx="2.5" fill="#1a1d23"/></symbol>
+  <symbol id="ic-google" viewBox="0 0 18 18"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/><path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/></symbol>
+  <symbol id="ic-sun"     viewBox="0 0 24 24" fill="none" stroke="#e8a020" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></symbol>
+  <symbol id="ic-moon"    viewBox="0 0 24 24" fill="none" stroke="#7a8090" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="ic-builder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+  <symbol id="ic-agent"   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12" y2="17"/></symbol>
+  <symbol id="ic-dash"    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="ic-market"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+  <symbol id="ic-logout"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+  <symbol id="ic-back"    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></symbol>
+  <symbol id="ic-users"   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="ic-shield"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="ic-activity"viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+  <symbol id="ic-plus"    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+</svg>
+
+<!-- ════════════ LOGIN ════════════ -->
+<div class="page active" id="page-login">
+  <div class="login-outer">
+    <div class="login-left">
+      <div class="login-left-dots"></div>
+      <div class="login-hero-logo"><svg width="28" height="28"><use href="#ic-logo"/></svg></div>
+      <h1 class="login-hero-title">Custom AI<br/>Agent Builder</h1>
+      <p class="login-hero-sub">Describe what you need in plain language. We build the agent. No code, no config — just results.</p>
+      <ul class="feature-list">
+        <li class="feature-item"><div class="feature-dot"></div><div><p>Build in 2 minutes</p><span>Type your task in plain English and get a working agent instantly</span></div></li>
+        <li class="feature-item"><div class="feature-dot"></div><div><p>Connects to your tools</p><span>Gmail, Slack, Salesforce — already works with what you use</span></div></li>
+        <li class="feature-item"><div class="feature-dot"></div><div><p>Tracks every run</p><span>See exactly which agent ran, who used it, and how much time it saved</span></div></li>
+        <li class="feature-item"><div class="feature-dot"></div><div><p>Safe by design</p><span>Role-based access — HR sees HR agents, Finance sees Finance agents</span></div></li>
+      </ul>
+      <div class="login-stats">
+        <div><div class="login-stat-val">6+</div><div class="login-stat-lbl">Roles</div></div>
+        <div><div class="login-stat-val">2 min</div><div class="login-stat-lbl">To first agent</div></div>
+        <div><div class="login-stat-val">0</div><div class="login-stat-lbl">Lines of code</div></div>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="login-form-wrap">
+        <h2 class="login-form-title">Get started</h2>
+        <p class="login-form-sub">Select your role, then sign in or create an account.</p>
+        <div class="role-selector-wrap">
+          <p class="role-selector-label">Your role</p>
+          <div class="role-pill-row">
+            <button class="role-pill" data-role="admin"     onclick="selectRole('admin')"    ><span class="rp-dot"></span>Admin</button>
+            <button class="role-pill" data-role="sales"     onclick="selectRole('sales')"    ><span class="rp-dot"></span>Sales</button>
+            <button class="role-pill" data-role="hr"        onclick="selectRole('hr')"       ><span class="rp-dot"></span>HR</button>
+            <button class="role-pill" data-role="marketing" onclick="selectRole('marketing')"><span class="rp-dot"></span>Marketing</button>
+            <button class="role-pill" data-role="finance"   onclick="selectRole('finance')"  ><span class="rp-dot"></span>Finance</button>
+            <button class="role-pill" data-role="support"   onclick="selectRole('support')"  ><span class="rp-dot"></span>Support</button>
+          </div>
+        </div>
+        <div class="auth-tabs">
+          <button class="auth-tab-btn active" onclick="switchAuthTab('signin',this)">Sign in</button>
+          <button class="auth-tab-btn" onclick="switchAuthTab('signup',this)">Sign up</button>
+        </div>
+        <div class="form-sec active" id="signin">
+          <button class="btn-google" onclick="loginWithGoogle()"><svg width="16" height="16"><use href="#ic-google"/></svg>Continue with Google</button>
+          <div class="divider-row"><div class="divider-line"></div><span class="divider-text">or sign in with email</span><div class="divider-line"></div></div>
+          <input class="input" id="login-email" type="email" placeholder="Work email address"/>
+          <input class="input" id="login-name"  type="text"  placeholder="Your name"/>
+          <button class="btn-cta full" onclick="loginWithEmail()">Sign in →</button>
+        </div>
+        <div class="form-sec" id="signup">
+          <button class="btn-google" onclick="loginWithGoogle()"><svg width="16" height="16"><use href="#ic-google"/></svg>Sign up with Google</button>
+          <div class="divider-row"><div class="divider-line"></div><span class="divider-text">or create account</span><div class="divider-line"></div></div>
+          <input class="input" id="signup-email" type="email" placeholder="Work email address"/>
+          <input class="input" id="signup-name"  type="text"  placeholder="Full name"/>
+          <button class="btn-cta full" onclick="signupWithEmail()">Create account →</button>
+        </div>
+        <p class="terms">By continuing you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ ADMIN TOPBAR SNIPPET (reusable HTML) ════════════ -->
+
+<!-- ════════════ PAGE: ADMIN OVERVIEW ════════════ -->
+<div class="page bg-admin" id="page-admin-dashboard">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-mark"><svg width="22" height="22"><use href="#ic-logo"/></svg></div>
+      <span class="topbar-title">Admin</span>
+      <span class="admin-crown-badge" style="display:none;">Head</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="toggleTheme()">
+        <span class="theme-sun" style="display:none;"><svg width="15" height="15"><use href="#ic-sun"/></svg></span>
+        <span class="theme-moon"><svg width="15" height="15"><use href="#ic-moon"/></svg></span>
+      </button>
+      <div class="avatar-chip" onclick="toggleUserMenu()">
+        <div class="avatar-circle"></div>
+        <div class="avatar-info"><span class="avatar-name">Admin</span><span class="avatar-role-tag">Head</span></div>
+      </div>
+      <div class="user-menu">
+        <div class="user-menu-header"><p>Admin</p><span>admin@company.com</span></div>
+        <button class="user-menu-item danger" onclick="logout()"><svg width="15" height="15"><use href="#ic-logout"/></svg>Sign out</button>
+      </div>
+    </div>
+  </div>
+  <div class="inner-page-wrap">
+    <nav class="sidebar-nav">
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:12px;">
+        <div class="sidebar-avatar avatar-circle" style="width:34px;height:34px;font-size:13px;background:#b8860b;"></div>
+        <div><div class="sidebar-user-name" style="font-size:13px;font-weight:500;color:var(--t1);">Admin</div><div style="font-size:11px;color:var(--acc-gold);">Head</div></div>
+      </div>
+      <div style="height:1px;background:var(--border);margin-bottom:12px;"></div>
+      <button class="sidebar-btn active" data-nav="page-admin-dashboard" onclick="setNav(this,'page-admin-dashboard')"><svg width="16" height="16"><use href="#ic-shield"/></svg>Overview</button>
+      <button class="sidebar-btn" data-nav="page-admin-agents"   onclick="setNav(this,'page-admin-agents')"><svg width="16" height="16"><use href="#ic-agent"/></svg>All agents</button>
+      <button class="sidebar-btn" data-nav="page-admin-activity" onclick="setNav(this,'page-admin-activity')"><svg width="16" height="16"><use href="#ic-activity"/></svg>Activity log</button>
+      <button class="sidebar-btn" data-nav="page-admin-members"  onclick="setNav(this,'page-admin-members')"><svg width="16" height="16"><use href="#ic-users"/></svg>Team members</button>
+      <div class="sidebar-sep"></div>
+      <button class="sidebar-logout" onclick="logout()"><svg width="15" height="15"><use href="#ic-logout"/></svg>Sign out</button>
+    </nav>
+    <div class="content wide">
+      <!-- Stats header -->
+      <div class="admin-header">
+        <p class="admin-header-title">Platform overview</p>
+        <p class="admin-header-sub">All agents, runs, and hours saved across every team</p>
+        <div class="admin-stats-row" id="admin-stats-row"></div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="grid2" style="margin-bottom:16px;">
+        <button class="card-raised" style="text-align:left;cursor:pointer;border:none;" onclick="openAddAgentModal()">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;background:var(--bg-b);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+              <svg width="18" height="18" style="color:var(--acc-blue);"><use href="#ic-plus"/></svg></div>
+            <div><p style="font-size:13px;font-weight:500;color:var(--t1);">Create agent</p><span style="font-size:11px;color:var(--t2);">Assign to any team</span></div>
+          </div>
+        </button>
+        <button class="card-raised" style="text-align:left;cursor:pointer;border:none;" onclick="openAddMemberModal()">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;background:var(--bg-gold);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+              <svg width="18" height="18" style="color:var(--acc-gold);"><use href="#ic-users"/></svg></div>
+            <div><p style="font-size:13px;font-weight:500;color:var(--t1);">Add member</p><span style="font-size:11px;color:var(--t2);">Invite a team member</span></div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Per-dept breakdown -->
+      <div class="section-header"><h3>Per-department usage</h3></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:16px;" id="admin-dept-breakdown"></div>
+
+      <!-- Recent agents preview -->
+      <div class="section-header">
+        <h3>Recent agents</h3>
+        <button onclick="setNav(document.querySelector('[data-nav=page-admin-agents]'),'page-admin-agents')">View all →</button>
+      </div>
+      <div id="admin-agents-preview"></div>
+
+      <!-- Recent activity preview -->
+      <div class="section-header" style="margin-top:16px;">
+        <h3>Recent activity</h3>
+        <button onclick="setNav(document.querySelector('[data-nav=page-admin-activity]'),'page-admin-activity')">View all →</button>
+      </div>
+      <div id="admin-activity-preview"></div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-btn active" data-nav="page-admin-dashboard" onclick="setNav(this,'page-admin-dashboard')"><svg width="18" height="18"><use href="#ic-shield"/></svg>Overview</button>
+    <button class="bnav-btn" data-nav="page-admin-agents"   onclick="setNav(this,'page-admin-agents')"><svg width="18" height="18"><use href="#ic-agent"/></svg>Agents</button>
+    <button class="bnav-btn" data-nav="page-admin-activity" onclick="setNav(this,'page-admin-activity')"><svg width="18" height="18"><use href="#ic-activity"/></svg>Activity</button>
+    <button class="bnav-btn" data-nav="page-admin-members"  onclick="setNav(this,'page-admin-members')"><svg width="18" height="18"><use href="#ic-users"/></svg>Members</button>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: ADMIN ALL AGENTS ════════════ -->
+<div class="page bg-admin" id="page-admin-agents">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn ghost" onclick="navTo('page-admin-dashboard')"><svg width="18" height="18"><use href="#ic-back"/></svg></button>
+      <span class="topbar-title">All agents</span>
+      <span class="admin-crown-badge" style="display:none;">Admin</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="toggleTheme()">
+        <span class="theme-sun" style="display:none;"><svg width="15" height="15"><use href="#ic-sun"/></svg></span>
+        <span class="theme-moon"><svg width="15" height="15"><use href="#ic-moon"/></svg></span>
+      </button>
+      <button class="btn-cta" style="padding:8px 14px;font-size:12px;" onclick="openAddAgentModal()">+ New agent</button>
+    </div>
+  </div>
+  <div class="inner-page-wrap">
+    <nav class="sidebar-nav">
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:12px;"><div class="sidebar-avatar avatar-circle" style="width:34px;height:34px;font-size:13px;background:#b8860b;"></div><div><div class="sidebar-user-name" style="font-size:13px;font-weight:500;color:var(--t1);">Admin</div></div></div>
+      <div style="height:1px;background:var(--border);margin-bottom:12px;"></div>
+      <button class="sidebar-btn" data-nav="page-admin-dashboard" onclick="setNav(this,'page-admin-dashboard')"><svg width="16" height="16"><use href="#ic-shield"/></svg>Overview</button>
+      <button class="sidebar-btn active" data-nav="page-admin-agents" onclick="setNav(this,'page-admin-agents')"><svg width="16" height="16"><use href="#ic-agent"/></svg>All agents</button>
+      <button class="sidebar-btn" data-nav="page-admin-activity" onclick="setNav(this,'page-admin-activity')"><svg width="16" height="16"><use href="#ic-activity"/></svg>Activity log</button>
+      <button class="sidebar-btn" data-nav="page-admin-members" onclick="setNav(this,'page-admin-members')"><svg width="16" height="16"><use href="#ic-users"/></svg>Team members</button>
+      <div class="sidebar-sep"></div>
+      <button class="sidebar-logout" onclick="logout()"><svg width="15" height="15"><use href="#ic-logout"/></svg>Sign out</button>
+    </nav>
+    <div class="content wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <h3 style="font-size:15px;font-weight:500;color:var(--t1);">All agents</h3>
+        <button class="btn-cta" style="padding:8px 14px;font-size:12px;" onclick="openAddAgentModal()">+ Create agent</button>
+      </div>
+      <div class="filter-row">
+        <button class="filter-pill active agent-filter-pill" data-filter="all"       onclick="renderAdminAgents('all')">All</button>
+        <button class="filter-pill agent-filter-pill" data-filter="sales"            onclick="renderAdminAgents('sales')">Sales</button>
+        <button class="filter-pill agent-filter-pill" data-filter="hr"              onclick="renderAdminAgents('hr')">HR</button>
+        <button class="filter-pill agent-filter-pill" data-filter="marketing"        onclick="renderAdminAgents('marketing')">Marketing</button>
+        <button class="filter-pill agent-filter-pill" data-filter="finance"          onclick="renderAdminAgents('finance')">Finance</button>
+        <button class="filter-pill agent-filter-pill" data-filter="support"          onclick="renderAdminAgents('support')">Support</button>
+      </div>
+      <div id="admin-agents-list"></div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-btn" data-nav="page-admin-dashboard" onclick="setNav(this,'page-admin-dashboard')"><svg width="18" height="18"><use href="#ic-shield"/></svg>Overview</button>
+    <button class="bnav-btn active" data-nav="page-admin-agents" onclick="setNav(this,'page-admin-agents')"><svg width="18" height="18"><use href="#ic-agent"/></svg>Agents</button>
+    <button class="bnav-btn" data-nav="page-admin-activity" onclick="setNav(this,'page-admin-activity')"><svg width="18" height="18"><use href="#ic-activity"/></svg>Activity</button>
+    <button class="bnav-btn" data-nav="page-admin-members" onclick="setNav(this,'page-admin-members')"><svg width="18" height="18"><use href="#ic-users"/></svg>Members</button>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: ADMIN ACTIVITY LOG ════════════ -->
+<div class="page bg-admin" id="page-admin-activity">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn ghost" onclick="navTo('page-admin-dashboard')"><svg width="18" height="18"><use href="#ic-back"/></svg></button>
+      <span class="topbar-title">Activity log</span>
+      <span class="admin-crown-badge" style="display:none;">Admin</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="toggleTheme()">
+        <span class="theme-sun" style="display:none;"><svg width="15" height="15"><use href="#ic-sun"/></svg></span>
+        <span class="theme-moon"><svg width="15" height="15"><use href="#ic-moon"/></svg></span>
+      </button>
+    </div>
+  </div>
+  <div class="inner-page-wrap">
+    <nav class="sidebar-nav">
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:12px;"><div class="sidebar-avatar avatar-circle" style="width:34px;height:34px;font-size:13px;background:#b8860b;"></div><div><div class="sidebar-user-name" style="font-size:13px;font-weight:500;color:var(--t1);">Admin</div></div></div>
+      <div style="height:1px;background:var(--border);margin-bottom:12px;"></div>
+      <button class="sidebar-btn" data-nav="page-admin-dashboard" onclick="setNav(this,'page-admin-dashboard')"><svg width="16" height="16"><use href="#ic-shield"/></svg>Overview</button>
+      <button class="sidebar-btn" data-nav="page-admin-agents" onclick="setNav(this,'page-admin-agents')"><svg width="16" height="16"><use href="#ic-agent"/></svg>All agents</button>
+      <button class="sidebar-btn active" data-nav="page-admin-activity" onclick="setNav(this,'page-admin-activity')"><svg width="16" height="16"><use href="#ic-activity"/></svg>Activity log</button>
+      <button class="sidebar-btn" data-nav="page-admin-members" onclick="setNav(this,'page-admin-members')"><svg width="16" height="16"><use href="#ic-users"/></svg>Team members</button>
+      <div class="sidebar-sep"></div>
+      <button class="sidebar-logout" onclick="logout()"><svg width="15" height="15"><use href="#ic-logout"/></svg>Sign out</button>
+    </nav>
+    <div class="content wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="font-size:15px;font-weight:500;color:var(--t1);">All agent runs</h3>
+        <span style="font-size:12px;color:var(--t2);">Who used which agent, when, and for how long</span>
+      </div>
+      <div id="admin-activity-list"></div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-btn" data-nav="page-admin-dashboard" onclick="setNav(this,'page-admin-dashboard')"><svg width="18" height="18"><use href="#ic-shield"/></svg>Overview</button>
+    <button class="bnav-btn" data-nav="page-admin-agents" onclick="setNav(this,'page-admin-agents')"><svg width="18" height="18"><use href="#ic-agent"/></svg>Agents</button>
+    <button class="bnav-btn active" data-nav="page-admin-activity" onclick="setNav(this,'page-admin-activity')"><svg width="18" height="18"><use href="#ic-activity"/></svg>Activity</button>
+    <button class="bnav-btn" data-nav="page-admin-members" onclick="setNav(this,'page-admin-members')"><svg width="18" height="18"><use href="#ic-users"/></svg>Members</button>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: ADMIN TEAM MEMBERS ════════════ -->
+<div class="page bg-admin" id="page-admin-members">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn ghost" onclick="navTo('page-admin-dashboard')"><svg width="18" height="18"><use href="#ic-back"/></svg></button>
+      <span class="topbar-title">Team members</span>
+      <span class="admin-crown-badge" style="display:none;">Admin</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="toggleTheme()">
+        <span class="theme-sun" style="display:none;"><svg width="15" height="15"><use href="#ic-sun"/></svg></span>
+        <span class="theme-moon"><svg width="15" height="15"><use href="#ic-moon"/></svg></span>
+      </button>
+      <button class="btn-cta" style="padding:8px 14px;font-size:12px;" onclick="openAddMemberModal()">+ Add member</button>
+    </div>
+  </div>
+  <div class="inner-page-wrap">
+    <nav class="sidebar-nav">
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:12px;"><div class="sidebar-avatar avatar-circle" style="width:34px;height:34px;font-size:13px;background:#b8860b;"></div><div><div class="sidebar-user-name" style="font-size:13px;font-weight:500;color:var(--t1);">Admin</div></div></div>
+      <div style="height:1px;background:var(--border);margin-bottom:12px;"></div>
+      <button class="sidebar-btn" data-nav="page-admin-dashboard" onclick="setNav(this,'page-admin-dashboard')"><svg width="16" height="16"><use href="#ic-shield"/></svg>Overview</button>
+      <button class="sidebar-btn" data-nav="page-admin-agents" onclick="setNav(this,'page-admin-agents')"><svg width="16" height="16"><use href="#ic-agent"/></svg>All agents</button>
+      <button class="sidebar-btn" data-nav="page-admin-activity" onclick="setNav(this,'page-admin-activity')"><svg width="16" height="16"><use href="#ic-activity"/></svg>Activity log</button>
+      <button class="sidebar-btn active" data-nav="page-admin-members" onclick="setNav(this,'page-admin-members')"><svg width="16" height="16"><use href="#ic-users"/></svg>Team members</button>
+      <div class="sidebar-sep"></div>
+      <button class="sidebar-logout" onclick="logout()"><svg width="15" height="15"><use href="#ic-logout"/></svg>Sign out</button>
+    </nav>
+    <div class="content wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+        <h3 style="font-size:15px;font-weight:500;color:var(--t1);">Team members</h3>
+        <button class="btn-cta" style="padding:8px 14px;font-size:12px;" onclick="openAddMemberModal()">+ Add member</button>
+      </div>
+      <div id="admin-members-list"></div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-btn" data-nav="page-admin-dashboard" onclick="setNav(this,'page-admin-dashboard')"><svg width="18" height="18"><use href="#ic-shield"/></svg>Overview</button>
+    <button class="bnav-btn" data-nav="page-admin-agents" onclick="setNav(this,'page-admin-agents')"><svg width="18" height="18"><use href="#ic-agent"/></svg>Agents</button>
+    <button class="bnav-btn" data-nav="page-admin-activity" onclick="setNav(this,'page-admin-activity')"><svg width="18" height="18"><use href="#ic-activity"/></svg>Activity</button>
+    <button class="bnav-btn active" data-nav="page-admin-members" onclick="setNav(this,'page-admin-members')"><svg width="18" height="18"><use href="#ic-users"/></svg>Members</button>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: STAFF DASHBOARD ════════════ -->
+<div class="page bg-dots bg-blobs" id="page-dashboard">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-mark"><svg width="22" height="22"><use href="#ic-logo"/></svg></div>
+      <span class="topbar-title">My workspace</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="toggleTheme()">
+        <span class="theme-sun" style="display:none;"><svg width="15" height="15"><use href="#ic-sun"/></svg></span>
+        <span class="theme-moon"><svg width="15" height="15"><use href="#ic-moon"/></svg></span>
+      </button>
+      <div class="avatar-chip" onclick="toggleUserMenu()">
+        <div class="avatar-circle"></div>
+        <div class="avatar-info"><span class="avatar-name">User</span><span class="avatar-role-tag">Role</span></div>
+      </div>
+      <div class="user-menu">
+        <div class="user-menu-header"><p>User Name</p><span>user@company.com</span></div>
+        <button class="user-menu-item" onclick="navTo('page-marketplace')"><svg width="15" height="15"><use href="#ic-market"/></svg>Marketplace</button>
+        <button class="user-menu-item danger" onclick="logout()"><svg width="15" height="15"><use href="#ic-logout"/></svg>Sign out</button>
+      </div>
+    </div>
+  </div>
+  <div class="inner-page-wrap">
+    <nav class="sidebar-nav">
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:12px;">
+        <div class="sidebar-avatar avatar-circle" style="width:34px;height:34px;font-size:13px;"></div>
+        <div><div class="sidebar-user-name" style="font-size:13px;font-weight:500;color:var(--t1);">User</div><div class="sidebar-user-role" style="font-size:11px;color:var(--t2);">Role</div></div>
+      </div>
+      <div style="height:1px;background:var(--border);margin-bottom:12px;"></div>
+      <button class="sidebar-btn active" data-nav="page-dashboard"    onclick="setNav(this,'page-dashboard')"><svg width="16" height="16"><use href="#ic-dash"/></svg>Dashboard</button>
+      <button class="sidebar-btn"        data-nav="page-agent-card"   onclick="setNav(this,'page-agent-card')"><svg width="16" height="16"><use href="#ic-agent"/></svg>Agent card</button>
+      <button class="sidebar-btn"        data-nav="page-marketplace"  onclick="setNav(this,'page-marketplace')"><svg width="16" height="16"><use href="#ic-market"/></svg>Marketplace</button>
+      <div class="sidebar-sep"></div>
+      <button class="sidebar-logout" onclick="logout()"><svg width="15" height="15"><use href="#ic-logout"/></svg>Sign out</button>
+    </nav>
+    <div class="content">
+      <!-- Role banner -->
+      <div class="role-banner banner-sales" id="dash-role-banner">
+        <div class="role-banner-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a5fa0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <div class="role-banner-text"><p class="banner-title">Welcome!</p><span class="banner-sub">Your workspace is ready</span></div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid3" style="margin-bottom:16px;">
+        <div class="stat" style="text-align:center;"><p class="label">My agents</p><p class="stat-val" id="stat-agents">0</p></div>
+        <div class="stat" style="text-align:center;"><p class="label">Total runs</p><p class="stat-val" id="stat-runs">0</p></div>
+        <div class="stat" style="text-align:center;"><p class="label">Time saved</p><p class="stat-val accent" id="stat-hours">0</p></div>
+      </div>
+
+      <!-- Agents with Run buttons -->
+      <div class="section-header"><h3>My agents</h3></div>
+      <div id="stored-agents-list"></div>
+
+      <!-- My activity log -->
+      <div class="section-header" style="margin-top:16px;"><h3>My recent activity</h3></div>
+      <div id="my-activity-list"><p style="font-size:12px;color:var(--t3);padding:8px 0;">No runs yet.</p></div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-btn active" data-nav="page-dashboard"   onclick="setNav(this,'page-dashboard')"><svg width="18" height="18"><use href="#ic-dash"/></svg>Dashboard</button>
+    <button class="bnav-btn"        data-nav="page-agent-card"  onclick="setNav(this,'page-agent-card')"><svg width="18" height="18"><use href="#ic-agent"/></svg>Agent</button>
+    <button class="bnav-btn"        data-nav="page-marketplace" onclick="setNav(this,'page-marketplace')"><svg width="18" height="18"><use href="#ic-market"/></svg>Marketplace</button>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: AGENT CARD ════════════ -->
+<div class="page bg-dots" id="page-agent-card">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn ghost" onclick="navTo('page-dashboard')"><svg width="18" height="18"><use href="#ic-back"/></svg></button>
+      <span class="topbar-title" id="agent-card-title">Agent card</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="toggleTheme()">
+        <span class="theme-sun" style="display:none;"><svg width="15" height="15"><use href="#ic-sun"/></svg></span>
+        <span class="theme-moon"><svg width="15" height="15"><use href="#ic-moon"/></svg></span>
+      </button>
+    </div>
+  </div>
+  <div class="inner-page-wrap">
+    <nav class="sidebar-nav">
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:12px;"><div class="sidebar-avatar avatar-circle" style="width:34px;height:34px;font-size:13px;"></div><div><div class="sidebar-user-name" style="font-size:13px;font-weight:500;color:var(--t1);">User</div><div class="sidebar-user-role" style="font-size:11px;color:var(--t2);">Role</div></div></div>
+      <div style="height:1px;background:var(--border);margin-bottom:12px;"></div>
+      <button class="sidebar-btn" data-nav="page-dashboard" onclick="setNav(this,'page-dashboard')"><svg width="16" height="16"><use href="#ic-dash"/></svg>Dashboard</button>
+      <button class="sidebar-btn active" data-nav="page-agent-card" onclick="setNav(this,'page-agent-card')"><svg width="16" height="16"><use href="#ic-agent"/></svg>Agent card</button>
+      <button class="sidebar-btn" data-nav="page-marketplace" onclick="setNav(this,'page-marketplace')"><svg width="16" height="16"><use href="#ic-market"/></svg>Marketplace</button>
+      <div class="sidebar-sep"></div>
+      <button class="sidebar-logout" onclick="logout()"><svg width="15" height="15"><use href="#ic-logout"/></svg>Sign out</button>
+    </nav>
+    <div class="content" id="agent-card-content">
+      <div class="card-raised" id="agent-detail-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="agent-card-name" style="font-size:16px;font-weight:500;color:var(--t1);">Agent</span>
+              <span class="badge badge-green">Active</span>
+            </div>
+            <span class="agent-card-meta" style="font-size:12px;color:var(--t2);">Assigned by Admin</span>
+          </div>
+        </div>
+        <hr class="divider"/>
+        <div class="grid2" style="margin-bottom:14px;">
+          <div class="stat"><p class="label">Last run</p><p class="agent-card-lastrun" style="font-size:13px;font-weight:500;color:var(--t1);">—</p></div>
+          <div class="stat"><p class="label">Time saved</p><p class="agent-card-saved" style="font-size:13px;font-weight:500;color:var(--t1);">0</p></div>
+        </div>
+        <p class="label">Connected tools</p>
+        <div class="agent-card-tools" style="margin-bottom:14px;"><span class="tag">Gmail</span><span class="tag">Slack</span><span class="tag">CRM</span></div>
+        <p class="label">Persistent memory</p>
+        <div class="memory-box">Remembers context from previous runs. Won't re-process already handled items.</div>
+        <hr class="divider"/>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="openAgentLogs()">View logs</button>
+          <button class="btn-cta" style="flex:2;" id="agent-run-btn" onclick="openAgentChat()">Run now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-btn" data-nav="page-dashboard" onclick="setNav(this,'page-dashboard')"><svg width="18" height="18"><use href="#ic-dash"/></svg>Dashboard</button>
+    <button class="bnav-btn active" data-nav="page-agent-card" onclick="setNav(this,'page-agent-card')"><svg width="18" height="18"><use href="#ic-agent"/></svg>Agent</button>
+    <button class="bnav-btn" data-nav="page-marketplace" onclick="setNav(this,'page-marketplace')"><svg width="18" height="18"><use href="#ic-market"/></svg>Marketplace</button>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: AGENT CHAT (Run interface) ════════════ -->
+<div class="page" id="page-agent-chat">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn ghost" onclick="stopAgentChat()"><svg width="18" height="18"><use href="#ic-back"/></svg></button>
+      <div>
+        <span class="topbar-title" id="chat-agent-name">Agent</span>
+        <span id="chat-status-badge" class="badge badge-green" style="margin-left:8px;font-size:10px;">Ready</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <!-- Live timer -->
+      <div id="chat-timer-wrap" style="display:none;align-items:center;gap:6px;background:var(--bg-r);color:var(--fg-r);padding:6px 14px;border-radius:50px;font-size:13px;font-weight:500;">
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--acc-red);display:inline-block;animation:blink 1s infinite;"></span>
+        <span id="chat-timer">00:00</span>
+      </div>
+      <button class="icon-btn" onclick="toggleTheme()">
+        <span class="theme-sun" style="display:none;"><svg width="15" height="15"><use href="#ic-sun"/></svg></span>
+        <span class="theme-moon"><svg width="15" height="15"><use href="#ic-moon"/></svg></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Split layout: left = chat input, right = results -->
+  <div class="chat-split">
+
+    <!-- LEFT: Chat / search panel -->
+    <div class="chat-left">
+      <!-- Agent info strip -->
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);background:var(--card);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="chat-agent-icon" style="width:36px;height:36px;border-radius:10px;background:var(--bg-b);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="18" height="18" style="color:var(--acc-blue);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div>
+            <p id="chat-agent-name2" style="font-size:13px;font-weight:500;color:var(--t1);">Agent</p>
+            <p id="chat-agent-trigger" style="font-size:11px;color:var(--t2);">Ask me anything</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat messages -->
+      <div id="chat-messages" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;">
+        <div class="chat-bubble agent-bubble">
+          <p>Hello! I'm ready to help. You can ask me to run a task or type your query below.</p>
+        </div>
+      </div>
+
+      <!-- Input bar -->
+      <div style="padding:12px;border-top:1px solid var(--border);background:var(--card);">
+        <div style="display:flex;gap:8px;align-items:flex-end;">
+          <textarea id="chat-input" class="textarea" rows="2"
+            placeholder="Ask the agent something... e.g. Show me new leads from Gmail"
+            style="flex:1;font-size:13px;resize:none;border-radius:12px;"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChatMessage();}"></textarea>
+          <button onclick="sendChatMessage()" id="chat-send-btn"
+            style="width:38px;height:38px;border-radius:50%;background:var(--cta-bg);color:var(--cta-fg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;" id="chat-suggestions"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Results panel -->
+    <div class="chat-right">
+      <!-- Results header -->
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);background:var(--card);display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;font-weight:500;color:var(--t1);">Results</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="results-count" style="font-size:12px;color:var(--t2);"></span>
+          <button id="stop-btn" onclick="stopAgentRun()"
+            style="display:none;padding:6px 14px;border-radius:50px;border:none;background:var(--bg-r);color:var(--fg-r);font-size:12px;font-weight:500;cursor:pointer;">
+            Stop
+          </button>
+        </div>
+      </div>
+
+      <!-- Results content -->
+      <div id="results-panel" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <div style="text-align:center;padding:3rem 1rem;color:var(--t3);">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 12px;display:block;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <p style="font-size:13px;">Ask the agent a question to see results here</p>
+        </div>
+      </div>
+
+      <!-- Summary footer (shown after run) -->
+      <div id="results-footer" style="display:none;padding:12px 16px;border-top:1px solid var(--border);background:var(--card);display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <span style="font-size:12px;color:var(--t2);">Run complete · </span>
+            <span id="results-duration" style="font-size:12px;font-weight:500;color:var(--t1);"></span>
+          </div>
+          <button class="btn-cta" style="padding:7px 16px;font-size:12px;" onclick="stopAgentChat()">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: MARKETPLACE ════════════ -->
+<div class="page bg-dots" id="page-marketplace">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-mark"><svg width="22" height="22"><use href="#ic-logo"/></svg></div>
+      <span class="topbar-title">Marketplace</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="toggleTheme()">
+        <span class="theme-sun" style="display:none;"><svg width="15" height="15"><use href="#ic-sun"/></svg></span>
+        <span class="theme-moon"><svg width="15" height="15"><use href="#ic-moon"/></svg></span>
+      </button>
+    </div>
+  </div>
+  <div class="inner-page-wrap">
+    <nav class="sidebar-nav">
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:12px;"><div class="sidebar-avatar avatar-circle" style="width:34px;height:34px;font-size:13px;"></div><div><div class="sidebar-user-name" style="font-size:13px;font-weight:500;color:var(--t1);">User</div><div class="sidebar-user-role" style="font-size:11px;color:var(--t2);">Role</div></div></div>
+      <div style="height:1px;background:var(--border);margin-bottom:12px;"></div>
+      <button class="sidebar-btn" data-nav="page-dashboard" onclick="setNav(this,'page-dashboard')"><svg width="16" height="16"><use href="#ic-dash"/></svg>Dashboard</button>
+      <button class="sidebar-btn" data-nav="page-agent-card" onclick="setNav(this,'page-agent-card')"><svg width="16" height="16"><use href="#ic-agent"/></svg>Agent card</button>
+      <button class="sidebar-btn active" data-nav="page-marketplace" onclick="setNav(this,'page-marketplace')"><svg width="16" height="16"><use href="#ic-market"/></svg>Marketplace</button>
+      <div class="sidebar-sep"></div>
+      <button class="sidebar-logout" onclick="logout()"><svg width="15" height="15"><use href="#ic-logout"/></svg>Sign out</button>
+    </nav>
+    <div class="content" id="marketplace-content"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-btn" data-nav="page-dashboard" onclick="setNav(this,'page-dashboard')"><svg width="18" height="18"><use href="#ic-dash"/></svg>Dashboard</button>
+    <button class="bnav-btn" data-nav="page-agent-card" onclick="setNav(this,'page-agent-card')"><svg width="18" height="18"><use href="#ic-agent"/></svg>Agent</button>
+    <button class="bnav-btn active" data-nav="page-marketplace" onclick="setNav(this,'page-marketplace')"><svg width="18" height="18"><use href="#ic-market"/></svg>Marketplace</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

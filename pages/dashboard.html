@@ -1,0 +1,125 @@
+<!-- ═══════════════════════════════════════════
+     PAGE: DASHBOARD
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-dashboard">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-mark">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+          <rect x="4" y="4" width="8" height="8" rx="2.5" fill="#3a5fa0"/>
+          <rect x="16" y="4" width="8" height="8" rx="2.5" fill="#3ab87a"/>
+          <rect x="4" y="16" width="8" height="8" rx="2.5" fill="#e8a020"/>
+          <rect x="16" y="16" width="8" height="8" rx="2.5" fill="#1a1d23"/>
+        </svg>
+      </div>
+      <span class="topbar-title">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="toggleTheme()">
+        <span class="theme-sun" style="display:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e8a020" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </span>
+        <span class="theme-moon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7a8090" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Stat cards -->
+    <div class="grid3" style="margin-bottom:16px;">
+      <div class="stat" style="text-align:center;">
+        <p class="label">Active agents</p>
+        <p class="stat-val">7</p>
+      </div>
+      <div class="stat" style="text-align:center;">
+        <p class="label">Runs this week</p>
+        <p class="stat-val">34</p>
+      </div>
+      <div class="stat" style="text-align:center;">
+        <p class="label">Hours saved</p>
+        <p class="stat-val accent">12h</p>
+      </div>
+    </div>
+
+    <!-- Agent list -->
+    <div class="agent-item" onclick="setNav(document.querySelector('#page-dashboard .bnav-btn:nth-child(2)')); goTo('page-agent-card')">
+      <div>
+        <p>Lead Digest Agent</p>
+        <span>Sales · Every Monday</span>
+      </div>
+      <span class="badge badge-green">Active</span>
+    </div>
+
+    <div class="agent-item" onclick="setNav(document.querySelector('#page-dashboard .bnav-btn:nth-child(2)')); goTo('page-agent-card')">
+      <div>
+        <p>Resume Screener</p>
+        <span>HR · On new email</span>
+      </div>
+      <span class="badge badge-green">Active</span>
+    </div>
+
+    <div class="agent-item">
+      <div>
+        <p>Invoice Chase Bot</p>
+        <span>Finance · Every Friday</span>
+      </div>
+      <span class="badge badge-green">Active</span>
+    </div>
+
+    <div class="agent-item">
+      <div>
+        <p>Campaign Summary</p>
+        <span>Marketing · Monthly</span>
+      </div>
+      <span class="badge badge-amber">Paused</span>
+    </div>
+
+    <div class="agent-item">
+      <div>
+        <p>Ticket Escalator</p>
+        <span>Support · On new ticket</span>
+      </div>
+      <span class="badge badge-green">Active</span>
+    </div>
+
+    <!-- Build new -->
+    <button class="btn-cta full" style="margin-top:6px;" onclick="setNav(document.querySelector('#page-dashboard .bnav-btn:nth-child(1)')); goTo('page-builder')">
+      + Build new agent
+    </button>
+
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <button class="bnav-btn" onclick="setNav(this, 'page-builder')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Builder
+    </button>
+    <button class="bnav-btn" onclick="setNav(this, 'page-agent-card')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12" y2="17"/></svg>
+      Agent
+    </button>
+    <button class="bnav-btn active" onclick="setNav(this, 'page-dashboard')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+    <button class="bnav-btn" onclick="setNav(this, 'page-marketplace')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Marketplace
+    </button>
+  </div>
+</div>
